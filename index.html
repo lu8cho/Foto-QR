@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>QR Art Studio Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        :root { 
+            --primary: #8b5cf6; 
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg-grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background: var(--bg-grad);
+            color: var(--text-main); 
+            margin: 0; 
+            padding: 20px 15px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .app-container { 
+            width: 100%; 
+            max-width: 420px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 20px; 
+        }
+
+        h1 { 
+            font-size: 1.5rem; 
+            font-weight: 800;
+            background: linear-gradient(to right, #a881af, #8b5cf6, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center; 
+            margin: 0 0 10px 0; 
+            letter-spacing: 2px; 
+        }
+
+        .app-card { 
+            background: var(--glass-bg); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--radius-lg); 
+            padding: 24px; 
+            border: 1px solid var(--glass-border); 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .label-style { 
+            font-size: 0.75rem; 
+            font-weight: 600; 
+            color: var(--text-muted); 
+            margin-bottom: 8px; 
+            display: block; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"] {
+            width: 100%; 
+            padding: 14px 16px; 
+            border-radius: var(--radius-md); 
+            border: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.2); 
+            color: var(--text-main); 
+            box-sizing: border-box; 
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        .upload-area {
+            position: relative; 
+            width: 100%; 
+            height: 110px; 
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-md); 
+            border: 2px dashed rgba(139, 92, 246, 0.4); 
+            display: flex;
+            align-items: center; 
+            justify-content: center; 
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .upload-area img { 
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            display: none; 
+            z-index: 1;
+        }
+
+        .upload-area span { 
+            z-index: 2; 
+            font-size: 0.85rem; 
+            font-weight: 600;
+            color: var(--text-muted); 
+            pointer-events: none;
+        }
+
+        .upload-area input { 
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            opacity: 0; 
+            z-index: 5; 
+            cursor: pointer; 
+        }
+
+        .controls { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+            margin-top: 20px; 
+        }
+
+        .control-box { 
+            background: rgba(0, 0, 0, 0.2); 
+            padding: 12px 16px; 
+            border-radius: var(--radius-md); 
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .checkbox-wrapper {
+            display: flex; 
+            align-items: center; 
+            gap: 10px;
+            cursor: pointer;
+        }
+        
+        input[type="checkbox"] {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 6px;
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+        }
+
+        input[type="checkbox"]:checked {
+            background: var(--primary);
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: "✓";
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        input[type="color"] { 
+            width: 100%; 
+            height: 30px; 
+            border: none; 
+            background: none; 
+            cursor: pointer; 
+            border-radius: 8px;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; }
+
+        .slider-container {
+            margin-top: 20px; 
+            background: rgba(0, 0, 0, 0.2); 
+            padding: 16px; 
+            border-radius: var(--radius-md);
+            border: 1px solid var(--glass-border);
+        }
+
+        input[type="range"] { 
+            width: 100%; 
+            margin-top: 10px;
+            accent-color: var(--primary); 
+            cursor: pointer; 
+        }
+
+        .btn {
+            border: none; 
+            padding: 16px; 
+            width: 100%; 
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-weight: 800; 
+            font-size: 0.95rem; 
+            cursor: pointer; 
+            transition: all 0.2s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-primary { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+            color: white; 
+            margin-top: 24px; 
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+        }
+
+        .btn-save { 
+            background: white; 
+            color: #0f172a; 
+            margin-top: 15px; 
+        }
+
+        #resultContainer { 
+            display: none; 
+            text-align: center; 
+            padding-top: 25px; 
+            border-top: 1px solid var(--glass-border);
+            margin-top: 25px;
+        }
+
+        canvas { 
+            width: 100%; 
+            border-radius: var(--radius-md); 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4); 
+            border: 4px solid white;
+            box-sizing: border-box;
+        }
+
+        .validator-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            width: 100%;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-box { 
+            margin-top: 15px; 
+            padding: 16px; 
+            border-radius: var(--radius-md); 
+            background: rgba(0,0,0,0.3); 
+            font-size: 0.85rem; 
+            border: 1px solid var(--glass-border);
+            min-height: 50px; 
+            word-break: break-all;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        #reader { display: none; } 
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>QR ART STUDIO PRO</h1>
+
+    <div class="app-card">
+        <label class="label-style">Enlace o Contenido</label>
+        <input type="text" id="qrInput" placeholder="Ingresa una URL o texto...">
+
+        <label class="label-style" style="margin-top:20px;">Imagen de Fondo</label>
+        <div class="upload-area">
+            <img id="bgPreview" src="">
+            <span id="uploadTxt">✨ Toca para subir imagen</span>
+            <input type="file" id="fileIn" accept="image/*">
+        </div>
+
+        <div class="controls">
+            <div class="control-box">
+                <label class="label-style">Color Fondo</label>
+                <input type="color" id="bgColor" value="#FFFFFF">
+            </div>
+            <div class="control-box">
+                <label class="label-style">Esquinas</label>
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="eyeLock" checked>
+                    <span style="font-size:0.75rem; font-weight: 600;">Proteger</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="slider-container">
+            <div style="display:flex; justify-content:space-between; align-items: center;">
+                <label class="label-style" style="margin:0;">Opacidad de Puntos</label>
+                <b id="vNum" style="color:var(--primary); font-size:0.9rem;">70%</b>
+            </div>
+            <input type="range" id="vRange" min="0" max="100" value="70">
+        </div>
+
+        <button class="btn btn-primary" onclick="generate()">⚡ GENERAR CÓDIGO QR</button>
+
+        <div id="resultContainer">
+            <canvas id="qrCanvas"></canvas>
+            <button class="btn btn-save" onclick="download()">💾 Guardar en Galería</button>
+        </div>
+    </div>
+
+    <div class="app-card">
+        <div class="validator-header">
+            <span class="label-style" style="margin:0;">🕵️ Validador Integrado</span>
+        </div>
+        
+        <div class="file-input-wrapper">
+            <button class="btn-outline">📁 Seleccionar QR para probar</button>
+            <input type="file" id="valIn" accept="image/*">
+        </div>
+        
+        <div id="reader"></div>
+        <div id="valStatus" class="status-box"><span style="color: var(--text-muted)">Esperando imagen para analizar...</span></div>
+    </div>
+</div>
+
+<script>
+    const fileIn = document.getElementById('fileIn');
+    const vRange = document.getElementById('vRange');
+    const bgPreview = document.getElementById('bgPreview');
+    const uploadTxt = document.getElementById('uploadTxt');
+    let loadedImg = null;
+
+    vRange.oninput = () => document.getElementById('vNum').innerText = vRange.value + '%';
+
+    fileIn.onchange = (e) => {
+        const file = e.target.files[0];
+        if(file) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                loadedImg = new Image();
+                loadedImg.onload = () => {
+                    bgPreview.src = ev.target.result;
+                    bgPreview.style.display = 'block';
+                    uploadTxt.style.display = 'none';
+                };
+                loadedImg.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    function generate() {
+        const text = document.getElementById('qrInput').value.trim();
+        
+        // Pequeña validación agregada para que no falle al intentar generar un QR vacío
+        if(!text) return alert("Por favor, ingresa un enlace o texto primero.");
+        if(!loadedImg) return alert("Sube una imagen primero.");
+        
+        const canvas = document.getElementById('qrCanvas');
+        const ctx = canvas.getContext('2d');
+        const darkness = vRange.value / 100;
+        const bgColor = document.getElementById('bgColor').value;
+        const eyeLock = document.getElementById('eyeLock').checked;
+
+        const qr = qrcode(0, 'H');
+        qr.addData(text);
+        qr.make();
+
+        const count = qr.getModuleCount();
+        const cellSize = 20; 
+        const margin = 4;
+        const size = (count + (margin * 2)) * cellSize;
+
+        canvas.width = size;
+        canvas.height = size;
+
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, size, size);
+
+        let sw, sh, sx, sy;
+        const ratio = loadedImg.width / loadedImg.height;
+        if(ratio > 1) {
+            sh = loadedImg.height; sw = loadedImg.height; sy = 0; sx = (loadedImg.width - sw)/2;
+        } else {
+            sw = loadedImg.width; sh = loadedImg.width; sx = 0; sy = (loadedImg.height - sh)/2;
+        }
+
+        for(let r=0; r<count; r++) {
+            for(let c=0; c<count; c++) {
+                if(qr.isDark(r,c)) {
+                    const x = (c + margin) * cellSize;
+                    const y = (r + margin) * cellSize;
+                    const isEye = (r < 7 && c < 7) || (r < 7 && c >= count - 7) || (r >= count - 7 && c < 7);
+
+                    if(isEye && eyeLock) {
+                        ctx.fillStyle = "#000000";
+                        ctx.fillRect(x, y, cellSize, cellSize);
+                    } else {
+                        ctx.drawImage(loadedImg, sx + (c/count)*sw, sy + (r/count)*sh, sw/count, sh/count, x, y, cellSize, cellSize);
+                        if(darkness > 0) {
+                            ctx.fillStyle = `rgba(0,0,0,${darkness})`; 
+                            ctx.fillRect(x, y, cellSize, cellSize);
+                        }
+                    }
+                }
+            }
+        }
+        document.getElementById('resultContainer').style.display = "block";
+        canvas.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function download() {
+        const link = document.createElement('a');
+        link.download = `QR_ART_PRO.png`;
+        link.href = document.getElementById('qrCanvas').toDataURL();
+        link.click();
+    }
+
+    document.getElementById('valIn').onchange = (e) => {
+        const file = e.target.files[0];
+        if(!file) return;
+        const status = document.getElementById('valStatus');
+        status.innerHTML = "🔍 Analizando...";
+
+        const qrScanner = new Html5Qrcode("reader");
+        qrScanner.scanFile(file, true)
+            .then(res => {
+                status.innerHTML = `<b style="color:var(--success)">✅ OK:</b><br>${res}`;
+            })
+            .catch(err => {
+                status.innerHTML = `<b style="color:var(--error)">❌ ERROR:</b> Código no válido.`;
+            });
+    };
+</script>
+</body>
+</html>

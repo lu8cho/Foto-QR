@@ -442,7 +442,6 @@
 <div class="app-container">
     <h1>✨ QR ART STUDIO PRO</h1>
 
-    <!-- Panel Generador (sin cambios en lógica) -->
     <div class="app-card">
         <label class="label-style">🔗 ENLACE O TEXTO</label>
         <input type="text" id="qrInput" placeholder="https:// o texto personalizado...">
@@ -474,9 +473,9 @@
         <div class="slider-container">
             <div style="display:flex; justify-content:space-between; align-items: center;">
                 <label class="label-style" style="margin:0;">🌓 OPACIDAD DE PUNTOS</label>
-                <b id="vNum" style="color:var(--primary); font-size:0.9rem;">70%</b>
+                <b id="vNum" style="color:var(--primary); font-size:0.9rem;">0%</b>
             </div>
-            <input type="range" id="vRange" min="0" max="100" value="70">
+            <input type="range" id="vRange" min="0" max="100" value="0">
         </div>
 
         <button class="btn btn-primary" onclick="generateQR()">⚡ GENERAR CÓDIGO QR ARTÍSTICO</button>
@@ -487,14 +486,12 @@
         </div>
     </div>
 
-    <!-- VALIDADOR REDISEÑADO: previsualización dentro del mismo cuadro -->
     <div class="validator-card">
         <div class="validator-title">
             <span>🔍</span>
             <h3>Validador Inteligente</h3>
         </div>
 
-        <!-- Zona única: muestra estado sin imagen o con preview + botón cancelar interno -->
         <div id="qrDropZone" class="qr-drop-zone dropzone-default">
             <div id="dropzoneDefaultContent">
                 <div class="qr-icon-big">📲</div>
@@ -512,7 +509,6 @@
             <input type="file" id="valIn" accept="image/*" style="display: none;">
         </div>
 
-        <!-- Estado del análisis (resultado) -->
         <div id="valStatusContainer" class="status-box-modern status-waiting">
             <div class="status-icon">🟣</div>
             <div class="status-message">Esperando imagen de código QR...</div>
@@ -522,7 +518,7 @@
 </div>
 
 <script>
-    // ---------- GENERADOR QR (lógica intacta) ----------
+    // ---------- GENERADOR QR ----------
     const fileIn = document.getElementById('fileIn');
     const vRange = document.getElementById('vRange');
     const bgPreview = document.getElementById('bgPreview');
@@ -602,4 +598,12 @@
                     } else {
                         ctx.drawImage(loadedImg, sx + (c/count)*sw, sy + (r/count)*sh, sw/count, sh/count, x, y, cellSize, cellSize);
                         if(darkness > 0) {
-                            ctx.fill
+                            ctx.fillStyle = `rgba(0,0,0,${darkness})`; 
+                            ctx.fillRect(x, y, cellSize, cellSize);
+                        }
+                    }
+                }
+            }
+        }
+        document.getElementById('resultContainer').style.display = "block";
+        canvas.scroll

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>QR Art Studio Pro</title>
     
-    <!-- === MANIFEST y PWA: se vinculará dinámicamente (asegura iconos propios) === -->
+    <!-- === MANIFEST y PWA (ícono propio) === -->
     <link rel="manifest" id="dynamicManifest">
     
     <!-- Metas para experiencia de aplicación (iOS / Android) -->
@@ -15,7 +15,7 @@
     <meta name="apple-mobile-web-app-title" content="QR Art Studio">
     <link rel="apple-touch-icon" id="appleTouchIcon">
     
-    <!-- Recursos externos (QR y escáner) -->
+    <!-- Recursos externos -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
     
@@ -475,7 +475,7 @@
                 <input type="file" id="fileIn" accept="image/*">
             </div>
 
-            <!-- Derecha (=): Convertidos en hermosos botones interactivos -->
+            <!-- Derecha (=): Botones interactivos -->
             <div class="side-controls">
                 
                 <!-- Botón Selector de Color -->
@@ -531,7 +531,7 @@
 </div>
 
 <script>
-    // ========== CÓDIGO ORIGINAL (intacto, sin modificaciones) ==========
+    // ========== CÓDIGO ORIGINAL (sin modificaciones) ==========
     const fileIn = document.getElementById('fileIn');
     const vRange = document.getElementById('vRange');
     const bgPreview = document.getElementById('bgPreview');
@@ -642,18 +642,18 @@
     // ========== FIN CÓDIGO ORIGINAL ==========
 </script>
 
-<!-- ========== AGREGADO: PWA COMPLETO (INSTALABLE + ICONOS PROPIOS) ==========
-     NO MODIFICA NINGUNA FUNCIÓN EXISTENTE, SOLO AÑADE MANIFEST, ICONOS Y CAPACIDAD DE INSTALACIÓN -->
+<!-- ========== AGREGADO: PWA + FAVICON (mismo diseño artístico) ==========
+     NO MODIFICA NINGUNA FUNCIÓN EXISTENTE, SOLO AÑADE MANIFEST, ICONOS Y FAVICON -->
 <script>
-    (function setupPWA() {
-        // Función creativa: genera iconos artísticos premium con estilo QR Studio
-        function generateCreativeIcon(size) {
+    (function setupPWAAndFavicon() {
+        // Función creativa que genera el icono artístico (para PWA y favicon)
+        function generateCreativeIcon(size, withText = true) {
             const canvas = document.createElement('canvas');
             canvas.width = size;
             canvas.height = size;
             const ctx = canvas.getContext('2d');
 
-            // Fondo degradado dinámico (morado / azul / rosa) similar al header
+            // Fondo degradado (morado / azul / rosa)
             const grad = ctx.createLinearGradient(0, 0, size, size);
             grad.addColorStop(0, '#6366f1');
             grad.addColorStop(0.5, '#a855f7');
@@ -661,9 +661,9 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, size, size);
 
-            // Patrón decorativo: pequeños puntos brillantes / estilo QR artístico
+            // Patrón decorativo de puntos brillantes
             ctx.globalCompositeOperation = 'overlay';
-            for (let i = 0; i < 180; i++) {
+            for (let i = 0; i < (size === 64 ? 60 : 180); i++) {
                 ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.4 + 0.1})`;
                 ctx.beginPath();
                 ctx.arc(Math.random() * size, Math.random() * size, size * 0.015, 0, Math.PI * 2);
@@ -671,61 +671,64 @@
             }
             ctx.globalCompositeOperation = 'source-over';
 
-            // Símbolo central: código QR estilizado con cuadros y esquinas redondeadas
-            const block = size * 0.55;
-            const offset = (size - block) / 2;
-            ctx.fillStyle = '#ffffffdd';
-            ctx.shadowBlur = 0;
-            // Fondo blanco semi-transparente para resaltar el QR
-            ctx.fillStyle = 'rgba(0,0,0,0.25)';
-            ctx.fillRect(offset - 4, offset - 4, block + 8, block + 8);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(offset, offset, block, block);
-            
-            // Dibujar módulos simulando patrón QR (matriz 5x5)
-            const modules = 7;
-            const cell = block / modules;
-            ctx.fillStyle = '#1e1b4b';
-            for (let row = 0; row < modules; row++) {
-                for (let col = 0; col < modules; col++) {
-                    // patrón de ojo típico en esquinas / centro creativo
-                    const isCorner = (row < 2 && col < 2) || (row < 2 && col >= modules-2) || (row >= modules-2 && col < 2);
-                    const isCenter = (row === 3 && col === 3);
-                    if (isCorner || isCenter || (row % 2 === 0 && col % 3 === 0)) {
-                        ctx.fillRect(offset + col * cell, offset + row * cell, cell * 0.75, cell * 0.75);
+            // Símbolo central: código QR estilizado o texto "QR" según tamaño
+            if (withText && size <= 64) {
+                // Para favicon pequeño: texto "QR" limpio
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `bold ${size * 0.4}px "Plus Jakarta Sans", system-ui, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowBlur = 0;
+                ctx.fillText('QR', size/2, size/2);
+            } else {
+                // Diseño artístico QR (para iconos PWA grandes)
+                const block = size * 0.55;
+                const offset = (size - block) / 2;
+                ctx.fillStyle = 'rgba(0,0,0,0.25)';
+                ctx.fillRect(offset - 4, offset - 4, block + 8, block + 8);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(offset, offset, block, block);
+                
+                const modules = 7;
+                const cell = block / modules;
+                ctx.fillStyle = '#1e1b4b';
+                for (let row = 0; row < modules; row++) {
+                    for (let col = 0; col < modules; col++) {
+                        const isCorner = (row < 2 && col < 2) || (row < 2 && col >= modules-2) || (row >= modules-2 && col < 2);
+                        const isCenter = (row === 3 && col === 3);
+                        if (isCorner || isCenter || (row % 2 === 0 && col % 3 === 0)) {
+                            ctx.fillRect(offset + col * cell, offset + row * cell, cell * 0.75, cell * 0.75);
+                        }
                     }
                 }
+                ctx.fillStyle = '#ec4899';
+                ctx.beginPath();
+                ctx.moveTo(offset + block/2, offset + block/2 - cell);
+                ctx.lineTo(offset + block/2 + cell, offset + block/2);
+                ctx.lineTo(offset + block/2, offset + block/2 + cell);
+                ctx.lineTo(offset + block/2 - cell, offset + block/2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+                ctx.lineWidth = size * 0.02;
+                ctx.strokeRect(5, 5, size-10, size-10);
             }
-            // Detalle extra: rombo central
-            ctx.fillStyle = '#ec4899';
-            ctx.beginPath();
-            ctx.moveTo(offset + block/2, offset + block/2 - cell);
-            ctx.lineTo(offset + block/2 + cell, offset + block/2);
-            ctx.lineTo(offset + block/2, offset + block/2 + cell);
-            ctx.lineTo(offset + block/2 - cell, offset + block/2);
-            ctx.fill();
-            
-            // Borde redondeado final sutil
-            ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-            ctx.lineWidth = size * 0.02;
-            ctx.strokeRect(5, 5, size-10, size-10);
             
             return canvas.toDataURL('image/png');
         }
 
-        // Generar URLs de iconos en varios tamaños requeridos para PWA y Apple
-        const icon192 = generateCreativeIcon(192);
-        const icon512 = generateCreativeIcon(512);
-        const iconApple = generateCreativeIcon(180); // touch icon
+        // 1. Generar íconos para PWA (tamaños grandes)
+        const icon192 = generateCreativeIcon(192, false);
+        const icon512 = generateCreativeIcon(512, false);
+        const iconApple = generateCreativeIcon(180, false); // apple touch icon
         
-        // Asignar apple-touch-icon dinámicamente
+        // 2. Asignar apple-touch-icon
         const appleLink = document.getElementById('appleTouchIcon');
         if (appleLink) {
             appleLink.href = iconApple;
             appleLink.setAttribute('sizes', '180x180');
         }
         
-        // Crear el manifiesto para instalación (web app manifest)
+        // 3. Crear manifiesto para instalación
         const manifestObj = {
             name: "QR Art Studio Pro",
             short_name: "QR Art",
@@ -736,22 +739,11 @@
             background_color: "#09090b",
             orientation: "portrait",
             icons: [
-                {
-                    src: icon192,
-                    sizes: "192x192",
-                    type: "image/png",
-                    purpose: "any maskable"
-                },
-                {
-                    src: icon512,
-                    sizes: "512x512",
-                    type: "image/png",
-                    purpose: "any maskable"
-                }
+                { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+                { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
             ]
         };
         
-        // Generar blob a partir del manifiesto y asignar al link
         const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
         const manifestURL = URL.createObjectURL(manifestBlob);
         const manifestLink = document.getElementById('dynamicManifest');
@@ -759,14 +751,8 @@
             manifestLink.href = manifestURL;
         }
         
-        // Registrar Service Worker (solo para mejorar la instalabilidad en entornos HTTPS/localhost)
-        // El service worker se genera dinámicamente como script válido, pero NO se usa blob para evitar bloqueos.
-        // Si el navegador soporta service worker y el protocolo es http/https, registramos un worker simple de caching.
+        // 4. Registrar Service Worker (opcional)
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-            // Creamos un service worker inline mediante un Blob URL pero con un script efectivo.
-            // Debido a que los service workers requieren un script con URL del mismo origen y esquema http/https,
-            // usamos un objeto URL creado desde un Blob que tiene el mismo origen. Funciona en la mayoría de navegadores modernos.
-            // Como alternativa más robusta, usamos un data URI? No está permitido. Implementamos con blob; es compatible en Chrome/Edge recientes.
             const swCode = `
                 self.addEventListener('install', event => {
                     self.skipWaiting();
@@ -786,21 +772,30 @@
             `;
             const swBlob = new Blob([swCode], { type: 'application/javascript' });
             const swURL = URL.createObjectURL(swBlob);
-            navigator.serviceWorker.register(swURL).then(reg => {
-                console.log('✅ Service Worker registrado con éxito para PWA', reg);
-            }).catch(err => {
-                console.warn('⚠️ Service Worker no registrado (puede ser por protocolo file:// o limitación)', err);
-            });
-        } else {
-            console.log("PWA instalable: Service Worker no soportado en este entorno (file://?), pero manifest e íconos están listos.");
+            navigator.serviceWorker.register(swURL).catch(err => console.warn("SW no registrado", err));
         }
         
-        // Opcional: meta theme color ya está en el head, reforzamos
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if(metaTheme) metaTheme.setAttribute('content', '#18181b');
+        // 5. AGREGAR FAVICON PARA LA PESTAÑA DEL NAVEGADOR (mismo diseño artístico reducido)
+        const faviconDataURL = generateCreativeIcon(64, true); // 64px con texto "QR"
+        let faviconLink = document.querySelector("link[rel='icon']");
+        if (!faviconLink) {
+            faviconLink = document.createElement('link');
+            faviconLink.rel = 'icon';
+            document.head.appendChild(faviconLink);
+        }
+        faviconLink.href = faviconDataURL;
+        // También añadimos un favicon alternativo para tamaños 32x32 (compatibilidad)
+        const favicon32 = generateCreativeIcon(32, true);
+        let favicon32Link = document.querySelector("link[rel='icon'][sizes='32x32']");
+        if (!favicon32Link) {
+            favicon32Link = document.createElement('link');
+            favicon32Link.rel = 'icon';
+            favicon32Link.sizes = '32x32';
+            document.head.appendChild(favicon32Link);
+        }
+        favicon32Link.href = favicon32;
         
-        // Pequeño detalle: También precargar los iconos no afecta funcionalidad
-        console.log("✨ QR Art Studio ahora es completamente instalable con su propio ícono artístico.");
+        console.log("✅ QR Art Studio: PWA instalable y favicon personalizado listos (mismo diseño artístico)");
     })();
 </script>
 </body>

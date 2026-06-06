@@ -5,17 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>QR Art Studio Pro</title>
     
-    <!-- === MANIFEST y PWA (ícono propio) === -->
     <link rel="manifest" id="dynamicManifest">
     
-    <!-- Metas para experiencia de aplicación (iOS / Android) -->
     <meta name="theme-color" content="#18181b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="QR Art Studio">
     <link rel="apple-touch-icon" id="appleTouchIcon">
     
-    <!-- Recursos externos -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
     
@@ -209,12 +206,10 @@
             user-select: none;
         }
 
-        /* Efecto de pulsación física de botón */
         .control-box:active {
             transform: scale(0.95);
         }
 
-        /* DISEÑO DE BOTÓN DE COLOR (Cyan Premium) */
         .btn-color-picker {
             background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(14, 165, 233, 0.03));
             border: 1.5px solid rgba(14, 165, 233, 0.3);
@@ -225,7 +220,6 @@
             box-shadow: 0 6px 16px rgba(14, 165, 233, 0.2);
         }
 
-        /* DISEÑO DE BOTÓN DE PROTEGER OJOS (Morado Premium) */
         .btn-eye-lock {
             background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(168, 85, 247, 0.03));
             border: 1.5px solid rgba(168, 85, 247, 0.3);
@@ -243,7 +237,6 @@
             letter-spacing: -0.2px;
         }
 
-        /* Elementos internos */
         input[type="color"] { 
             -webkit-appearance: none;
             width: 32px; 
@@ -261,13 +254,12 @@
             box-shadow: 0 2px 6px rgba(0,0,0,0.3);
         }
 
-        /* Switch iOS */
         .switch {
             position: relative;
             display: inline-block;
             width: 44px;
             height: 24px;
-            pointer-events: none; /* Deja que el clic lo maneje todo el botón */
+            pointer-events: none;
         }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider {
@@ -291,7 +283,6 @@
         input:checked + .slider { background-color: #a855f7; }
         input:checked + .slider:before { transform: translateX(20px); }
 
-        /* --- SLIDER, CONTENEDORES Y BOTONES DE ACCIÓN --- */
         .slider-container {
             background: rgba(255, 255, 255, 0.03); 
             padding: 20px; 
@@ -468,23 +459,19 @@
         <label class="label-style">Personalización Visual</label>
         <div class="media-row">
             
-            <!-- Izquierda (#) -->
             <div class="upload-area">
                 <img id="bgPreview" src="">
                 <span id="uploadTxt"><i>📷</i>Toca para fondo</span>
                 <input type="file" id="fileIn" accept="image/*">
             </div>
 
-            <!-- Derecha (=): Botones interactivos -->
             <div class="side-controls">
                 
-                <!-- Botón Selector de Color -->
                 <div class="control-box btn-color-picker" onclick="document.getElementById('bgColor').click()">
                     <span class="btn-label">Color Fondo</span>
                     <input type="color" id="bgColor" value="#FFFFFF" onclick="event.stopPropagation()">
                 </div>
                 
-                <!-- Botón Switch Proteger Ojos -->
                 <label class="control-box btn-eye-lock" for="eyeLock">
                     <span class="btn-label">Proteger Ojos</span>
                     <span class="switch">
@@ -508,11 +495,10 @@
 
         <div id="resultContainer">
             <canvas id="qrCanvas"></canvas>
-            <button class="btn btn-save" onclick="download()">💾 Guardar en Dispositivo</button>
+            <button class="btn btn-save" onclick="downloadQR()">💾 Guardar en Dispositivo</button>
         </div>
     </div>
 
-    <!-- Validador -->
     <div class="card" style="padding: 20px;">
         <div class="validator-header">
             <span>🕵️ Validador Interno</span>
@@ -531,7 +517,6 @@
 </div>
 
 <script>
-    // ========== CÓDIGO ORIGINAL (sin modificaciones) ==========
     const fileIn = document.getElementById('fileIn');
     const vRange = document.getElementById('vRange');
     const bgPreview = document.getElementById('bgPreview');
@@ -616,11 +601,35 @@
         canvas.scrollIntoView({ behavior: 'smooth' });
     }
 
-    function download() {
-        const link = document.createElement('a');
-        link.download = `QR_ART_PRO.png`;
-        link.href = document.getElementById('qrCanvas').toDataURL();
-        link.click();
+    // ==========================================
+    // FUNCIÓN DE DESCARGA CORREGIDA
+    // ==========================================
+    function downloadQR() {
+        const canvas = document.getElementById('qrCanvas');
+        
+        // Convertimos el canvas a un Blob en lugar de un DataURL gigante.
+        // Esto evita el desbordamiento de memoria en dispositivos móviles.
+        canvas.toBlob(function(blob) {
+            if (!blob) {
+                alert("Error al generar la imagen para descargar.");
+                return;
+            }
+            
+            // Creamos una URL temporal (segura y ligera) apuntando al Blob
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = 'QR_ART_PRO.png';
+            link.href = url;
+            
+            // Es vital añadir el enlace al DOM antes de hacer clic en él
+            // (Requisito para Firefox y varios navegadores móviles/PWA)
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Liberamos la memoria del objeto después de descargar
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, 'image/png');
     }
 
     document.getElementById('valIn').onchange = (e) => {
@@ -638,22 +647,16 @@
                 status.innerHTML = `<b style="color:var(--error)">❌ ERROR:</b> Código no válido.`;
             });
     };
-    
-    // ========== FIN CÓDIGO ORIGINAL ==========
 </script>
 
-<!-- ========== AGREGADO: PWA + FAVICON (mismo diseño artístico) ==========
-     NO MODIFICA NINGUNA FUNCIÓN EXISTENTE, SOLO AÑADE MANIFEST, ICONOS Y FAVICON -->
 <script>
     (function setupPWAAndFavicon() {
-        // Función creativa que genera el icono artístico (para PWA y favicon)
         function generateCreativeIcon(size, withText = true) {
             const canvas = document.createElement('canvas');
             canvas.width = size;
             canvas.height = size;
             const ctx = canvas.getContext('2d');
 
-            // Fondo degradado (morado / azul / rosa)
             const grad = ctx.createLinearGradient(0, 0, size, size);
             grad.addColorStop(0, '#6366f1');
             grad.addColorStop(0.5, '#a855f7');
@@ -661,7 +664,6 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, size, size);
 
-            // Patrón decorativo de puntos brillantes
             ctx.globalCompositeOperation = 'overlay';
             for (let i = 0; i < (size === 64 ? 60 : 180); i++) {
                 ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.4 + 0.1})`;
@@ -671,9 +673,7 @@
             }
             ctx.globalCompositeOperation = 'source-over';
 
-            // Símbolo central: código QR estilizado o texto "QR" según tamaño
             if (withText && size <= 64) {
-                // Para favicon pequeño: texto "QR" limpio
                 ctx.fillStyle = '#ffffff';
                 ctx.font = `bold ${size * 0.4}px "Plus Jakarta Sans", system-ui, sans-serif`;
                 ctx.textAlign = 'center';
@@ -681,7 +681,6 @@
                 ctx.shadowBlur = 0;
                 ctx.fillText('QR', size/2, size/2);
             } else {
-                // Diseño artístico QR (para iconos PWA grandes)
                 const block = size * 0.55;
                 const offset = (size - block) / 2;
                 ctx.fillStyle = 'rgba(0,0,0,0.25)';
@@ -716,19 +715,16 @@
             return canvas.toDataURL('image/png');
         }
 
-        // 1. Generar íconos para PWA (tamaños grandes)
         const icon192 = generateCreativeIcon(192, false);
         const icon512 = generateCreativeIcon(512, false);
-        const iconApple = generateCreativeIcon(180, false); // apple touch icon
+        const iconApple = generateCreativeIcon(180, false); 
         
-        // 2. Asignar apple-touch-icon
         const appleLink = document.getElementById('appleTouchIcon');
         if (appleLink) {
             appleLink.href = iconApple;
             appleLink.setAttribute('sizes', '180x180');
         }
         
-        // 3. Crear manifiesto para instalación
         const manifestObj = {
             name: "QR Art Studio Pro",
             short_name: "QR Art",
@@ -751,7 +747,6 @@
             manifestLink.href = manifestURL;
         }
         
-        // 4. Registrar Service Worker (opcional)
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
             const swCode = `
                 self.addEventListener('install', event => {
@@ -775,8 +770,7 @@
             navigator.serviceWorker.register(swURL).catch(err => console.warn("SW no registrado", err));
         }
         
-        // 5. AGREGAR FAVICON PARA LA PESTAÑA DEL NAVEGADOR (mismo diseño artístico reducido)
-        const faviconDataURL = generateCreativeIcon(64, true); // 64px con texto "QR"
+        const faviconDataURL = generateCreativeIcon(64, true); 
         let faviconLink = document.querySelector("link[rel='icon']");
         if (!faviconLink) {
             faviconLink = document.createElement('link');
@@ -784,7 +778,7 @@
             document.head.appendChild(faviconLink);
         }
         faviconLink.href = faviconDataURL;
-        // También añadimos un favicon alternativo para tamaños 32x32 (compatibilidad)
+        
         const favicon32 = generateCreativeIcon(32, true);
         let favicon32Link = document.querySelector("link[rel='icon'][sizes='32x32']");
         if (!favicon32Link) {
@@ -794,8 +788,6 @@
             document.head.appendChild(favicon32Link);
         }
         favicon32Link.href = favicon32;
-        
-        console.log("✅ QR Art Studio: PWA instalable y favicon personalizado listos (mismo diseño artístico)");
     })();
 </script>
 </body>
